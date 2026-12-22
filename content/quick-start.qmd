@@ -8,10 +8,10 @@ subtitle: After everything has been set up the first time
 | Connect... |   | ...to... | ...using |
 |:-----------|:-:|:---------|:---------|
 Monitor | &rarr; | Raspberry Pi | HDMI
-Monitor | &rarr; | Raspberry Pi | USB, white port
+Monitor | &rarr; | Raspberry Pi | USB, black port
 Audio interface | &rarr; | Raspberry Pi | USB, blue port
 Audio interface **MIDI IN** | &rarr; | Keyboard **MIDI OUT** | MIDI cable
-Computer keyboard / mouse | &rarr; | Raspberry Pi | USB, white first, then blue
+Computer keyboard / mouse | &rarr; | Raspberry Pi | USB, black first, then blue
 Raspberry Pi | &rarr; | AC power |
 MIDI Keyboard | &rarr; | AC power |
 Headphones or speakers | &rarr; | audio interface (preferred) | Wired (preferred)
