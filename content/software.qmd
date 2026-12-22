@@ -203,6 +203,8 @@ Verify the installation by looking for it in the **Sound & Video** application m
 
 ### Configuration
 
+#### Mapping MIDI channels
+
 Next, we need to map MIDI channels between GrandOrgue and the instrument. Open GrandOrgue and go to **File** → **Settings**
 
 1. **MIDI Devices** tab: Select UNC204HD as both the **MIDI input device** and **MIDI output device**.
@@ -213,6 +215,14 @@ Next, we need to map MIDI channels between GrandOrgue and the instrument. Open G
     - Under **Sound ports**, select **RtAudio** and **RtAudio alsa**
     - In the **Mapping output** panel, under **Audio Output**, set the Device to **RtAudio: alsa: Default ALSA Device [50 ms requested]** to route the audio through the built in monitor speakers for now. (To set this, click the name of the current device, then click **Change**.) See [Audio](#audio) for instructions on changing this later.
   
+#### Mapping organ controls
+
+To get GrandOrgue to recognize the attached keyboard or organ, right-click on one of the manual or pedalboard graphics on the screen (the one you want to control) and select **Listen for Event**. When prompted, press the lowest key on the physical keyboard, organ manual, or pedalboard you wish to map to that particular virtual manual or pedalboard. GrandOrgue will detect the incoming MIDI message, including its channel, and assign that to the selected virtual manual or pedalboard.
+
+If configuring a physical organ, repeat this separately for each manual and pedalboard. You can also map swell and crescendo shoes, couplers, and stops using the same method, but they will need to be done one at a time.
+
+#### Audio settings
+
 To reduce audio lag:
 
 1. **File** → **Settings** → **Audio**
