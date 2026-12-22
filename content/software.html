@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.11.9">
+<meta name="generator" content="quarto-1.11.10">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -80,10 +80,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-786475337b15baf38de6c2f9c1ec7f83.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-4f42d00e84d43624a415fb16883da09c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -412,6 +412,8 @@ Note
 </section>
 <section id="configuration" class="level3">
 <h3 class="anchored" data-anchor-id="configuration">Configuration</h3>
+<section id="mapping-midi-channels" class="level4">
+<h4 class="anchored" data-anchor-id="mapping-midi-channels">Mapping MIDI channels</h4>
 <p>Next, we need to map MIDI channels between GrandOrgue and the instrument. Open GrandOrgue and go to <strong>File</strong> → <strong>Settings</strong></p>
 <ol type="1">
 <li><p><strong>MIDI Devices</strong> tab: Select UNC204HD as both the <strong>MIDI input device</strong> and <strong>MIDI output device</strong>.</p></li>
@@ -422,6 +424,14 @@ Note
 <li>In the <strong>Mapping output</strong> panel, under <strong>Audio Output</strong>, set the Device to <strong>RtAudio: alsa: Default ALSA Device [50 ms requested]</strong> to route the audio through the built in monitor speakers for now. (To set this, click the name of the current device, then click <strong>Change</strong>.) See <a href="#audio">Audio</a> for instructions on changing this later.</li>
 </ul></li>
 </ol>
+</section>
+<section id="mapping-organ-controls" class="level4">
+<h4 class="anchored" data-anchor-id="mapping-organ-controls">Mapping organ controls</h4>
+<p>To get GrandOrgue to recognize the attached keyboard or organ, right-click on one of the manual or pedalboard graphics on the screen (the one you want to control) and select <strong>Listen for Event</strong>. When prompted, press the lowest key on the physical keyboard, organ manual, or pedalboard you wish to map to that particular virtual manual or pedalboard. GrandOrgue will detect the incoming MIDI message, including its channel, and assign that to the selected virtual manual or pedalboard.</p>
+<p>If configuring a physical organ, repeat this separately for each manual and pedalboard. You can also map swell and crescendo shoes, couplers, and stops using the same method, but they will need to be done one at a time.</p>
+</section>
+<section id="audio-settings" class="level4">
+<h4 class="anchored" data-anchor-id="audio-settings">Audio settings</h4>
 <p>To reduce audio lag:</p>
 <ol type="1">
 <li><strong>File</strong> → <strong>Settings</strong> → <strong>Audio</strong></li>
@@ -430,6 +440,7 @@ Note
 <p>The lower the buffer size, the lower the latency. At 48,000 Hz sample rate, 128 samples per buffer supposedly gives about 2.7 milliseconds of latency, which is completely imperceptible. The tradeoff is that very low buffer sizes can cause audio crackle or dropouts if the RPi can’t process audio fast enough. The Pi 5 should, however, be plenty powerful enough to handle 128 samples without trouble, especially with the demo sample set.</p>
 <p>Even at 128 samples/buffer, I still noticed a lag, but it was better than when I started. It is possible that some delay is “built in” as the result of the sample recording. This remains to be determined. I am accustomed to old-technology, non-realistic digital organs on which the sound is instantaneous, whereas many pipe organs have a slight (fraction of a second) lag between the time a key is depressed and the sound is actually heard.</p>
 <p>The overall volume can be controlled via the GrandOrgue menu bar using the <strong>+</strong> and <strong>-</strong> buttons next to the small speaker icon. Raise the volume cautiously, watching the audio bars as you play. Going to loud will cause the audio to clip (max out), leading to distortion.</p>
+</section>
 </section>
 <section id="updating" class="level3">
 <h3 class="anchored" data-anchor-id="updating">Updating</h3>
