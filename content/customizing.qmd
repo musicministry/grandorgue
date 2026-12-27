@@ -20,9 +20,11 @@ The first organ I tried was the [Bureå Funeral Chapel](https://familjenpalo.se/
 
 This particular sample set is older and is distributed as a `.rar` archive of loose files. Other older sets might be distributed as `.zip` archives. In either of these cases, the archive must be unpacked after downloading.
 
-First, [download](https://familjenpalo.se/vpo/download/) the `.rar` file:
+First, create a directory for the sample set and [download](https://familjenpalo.se/vpo/download/) the `.rar` file:
 
 ```bash
+mkdir SampleSets/Burea_Funeral_Chapel
+cd SampleSets/Burea_Funeral_Chapel
 wget https://familjenpalo.se/sites/default/files/sampleset/Burea_Funeral_Chapel.rar
 ```
 
