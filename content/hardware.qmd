@@ -41,7 +41,7 @@ I bought a simple and compact [15.6" portable touch screen monitor](https://www.
 
 Unfortunately, the Raspberry Pi 5 does not have a dedicated 3.5mm headphone audio jack like its predecessor. Audio is outputted through HDMI or USB instead. I ended up buying a [Behringer UMC204HD](https://www.amazon.com/dp/B00QHURLCW) **USB audio interface** which would allow me to use a single USB port both for audio and to connect standard MIDI cables instead of a MIDI-USB cable. I also bought a 9.8-foot dual 5-pin **MIDI cable**.
 
-Altogether, my expenses for the initial set up came out to be just over $600:
+Altogether, my expenses for the initial set up came out to be just under $650:
 
 Expense                  | Cost (USD) 
 :------------------------|:----------:
@@ -50,7 +50,8 @@ Behringer UMC204HD       | $116
 Touch screen monitor     | $95
 MIDI cable               | $11
 Keyboard                 | $0
-**TOTAL**                | **$607**
+[SD card replacement](overview.qmd#proof-of-concept) | $37
+**TOTAL**                | **$644**
 : Total cost of my initial proof-of-concept setup.
 
 <br> 
