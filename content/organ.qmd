@@ -1,6 +1,14 @@
 ---
 title: "Digital Organ"
 subtitle: "Using GrandOrgue with a MIDI-equipped organ"
+resources:
+    - ../images/cana-kit.jpg
+    - ../images/audio-interface.jpg
+    - ../images/monitor.jpg
+    - ../images/organ.png
+    - ../images/computer-keyboard.jpg
+    - ../images/mouse.jpg
+    - ../images/headphones.jpg
 ---
 
 This page describes how to set up GrandOrgue with a MIDI-equipped digital organ.
@@ -29,14 +37,14 @@ MIDI Keyboard | &rarr; | AC power |
 ```{mermaid}
 %%| theme: auto
 graph BT
-    rpi@{img: "https://www.canakit.com/Media/700/2760.jpg", h: 99, constraint: "on"} -->|HDMI| monitor@{img: "https://www.gvision-usa.com/distribution_portal/wp-content/uploads/2014/04/GVision-Large-Format-Touch-Displays-Perspective.jpg", h: 99, constraint: "on"}
+    rpi@{img: "../images/cana-kit.jpg", h: 99, constraint: "on"} -->|HDMI| monitor@{img: "../images/monitor.jpg", h: 99, constraint: "on"}
     monitor -->|USB, black port| rpi
-    audio@{img: "https://sweet-muzic.com/wp-content/uploads/2021/12/umc-204-a.jpg", h: 80, constraint: "on"} -->|USB, blue port| rpi
-    audio -->|"MIDI, OUT to IN"| organ@{img: "https://www.allenorgan.com/church-organs/gx336/GX336DKmain.png", constraint: "on"}
+    audio@{img: "../images/audio-interface.jpg", h: 80, constraint: "on"} -->|USB, blue port| rpi
+    audio -->|"MIDI, OUT to IN"| organ@{img: "../images/organ.png", constraint: "on"}
     organ -->|"MIDI, IN to OUT (optional)"| audio
-    keyboard@{img: "https://images-na.ssl-images-amazon.com/images/I/411DZX5Je8L._UL500_.jpg", label: "(optional)", h: 99, constraint: "on"} -->|USB| rpi
-    mouse@{img: "https://www.shutterstock.com/image-vector/3d-realistic-black-wireless-computer-600nw-1959433360.jpg", label: "(optional)", h: 80, constraint: "on"} -->|USB| rpi
-    audio -->|"Wired (preferred)"| speaker@{img: "https://www.gaynycdad.com/wp-content/uploads/2019/08/Noise20Canceling.jpg", h: 99, constraint: "on"}
+    keyboard@{img: "../images/computer-keyboard.jpg", label: "(optional)", h: 99, constraint: "on"} -->|USB| rpi
+    mouse@{img: "../images/mouse.jpg", label: "(optional)", h: 80, constraint: "on"} -->|USB| rpi
+    audio -->|"Wired (preferred)"| speaker@{img: "../images/headphones.jpg", h: 99, constraint: "on"}
     style rpi stroke-width:0px
     style monitor stroke-width:0px
     style audio stroke-width:0px
