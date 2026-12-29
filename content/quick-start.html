@@ -76,6 +76,9 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 </head>
@@ -233,86 +236,49 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<section id="hardware" class="level2">
-<h2 class="anchored" data-anchor-id="hardware">Hardware</h2>
-<table class="caption-top table">
-<caption>Virtual pipe organ on Raspberry Pi hardware setup</caption>
-<colgroup>
-<col style="width: 34%">
-<col style="width: 8%">
-<col style="width: 28%">
-<col style="width: 28%">
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: left;">Connect…</th>
-<th style="text-align: center;"></th>
-<th style="text-align: left;">…to…</th>
-<th style="text-align: left;">…using</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">Monitor</td>
-<td style="text-align: center;">→</td>
-<td style="text-align: left;">Raspberry Pi</td>
-<td style="text-align: left;">HDMI</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Monitor</td>
-<td style="text-align: center;">→</td>
-<td style="text-align: left;">Raspberry Pi</td>
-<td style="text-align: left;">USB, black port</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Audio interface</td>
-<td style="text-align: center;">→</td>
-<td style="text-align: left;">Raspberry Pi</td>
-<td style="text-align: left;">USB, blue port</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Audio interface <strong>MIDI IN</strong></td>
-<td style="text-align: center;">→</td>
-<td style="text-align: left;">Keyboard <strong>MIDI OUT</strong></td>
-<td style="text-align: left;">MIDI cable</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Computer keyboard / mouse</td>
-<td style="text-align: center;">→</td>
-<td style="text-align: left;">Raspberry Pi</td>
-<td style="text-align: left;">USB, black first, then blue</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Raspberry Pi</td>
-<td style="text-align: center;">→</td>
-<td style="text-align: left;">AC power</td>
-<td style="text-align: left;"></td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">MIDI Keyboard</td>
-<td style="text-align: center;">→</td>
-<td style="text-align: left;">AC power</td>
-<td style="text-align: left;"></td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Headphones or speakers</td>
-<td style="text-align: center;">→</td>
-<td style="text-align: left;">audio interface (preferred)</td>
-<td style="text-align: left;">Wired (preferred)</td>
-</tr>
-</tbody>
-</table>
+<section id="hardware" class="level3">
+<h3 class="anchored" data-anchor-id="hardware">Hardware</h3>
+<p>Connect the virtual pipe organ hardware as follows, where lines indicate the cable type and arrows point in the direction of data flow between devices:</p>
+<div class="cell" data-theme="auto" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">graph BT
+    rpi@{img: "../images/cana-kit.jpg", h: 99, constraint: "on"} --&gt;|HDMI| monitor@{img: "../images/monitor.jpg", h: 99, constraint: "on"}
+    monitor --&gt;|USB, black port| rpi
+    audio@{img: "../images/audio-interface.jpg", h: 80, constraint: "on"} --&gt;|USB, blue port| rpi
+    audio --&gt;|"MIDI, OUT to IN"| organ@{img: "../images/organ.png", constraint: "on"}
+    organ --&gt;|"MIDI, IN to OUT (optional)"| audio
+    keyboard@{img: "../images/computer-keyboard.jpg", label: "(optional)", h: 99, constraint: "on"} --&gt;|USB| rpi
+    mouse@{img: "../images/mouse.jpg", label: "(optional)", h: 80, constraint: "on"} --&gt;|USB| rpi
+    audio --&gt;|"Wired (preferred)"| speaker@{img: "../images/headphones.jpg", h: 99, constraint: "on"}
+    style rpi stroke-width:0px
+    style monitor stroke-width:0px
+    style audio stroke-width:0px
+    style organ stroke-width:0px
+    style keyboard stroke-width:0px
+    style mouse stroke-width:0px
+    style speaker stroke-width:0px
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
 </section>
-<section id="software" class="level2">
-<h2 class="anchored" data-anchor-id="software">Software</h2>
+<section id="software" class="level3">
+<h3 class="anchored" data-anchor-id="software">Software</h3>
+<p>Power up the system:</p>
 <ol type="1">
 <li>Boot Raspberry Pi</li>
 <li>Turn on keyboard</li>
 <li>Launch GrandOrgue</li>
 </ol>
 </section>
-<section id="troubleshooting" class="level2">
-<h2 class="anchored" data-anchor-id="troubleshooting">Troubleshooting</h2>
+<section id="troubleshooting" class="level3">
+<h3 class="anchored" data-anchor-id="troubleshooting">Troubleshooting</h3>
 <p>If you are not getting sound:</p>
 <ol type="1">
 <li>Verify the correct <a href="../content/software.html#audio">audio output</a> is selected</li>

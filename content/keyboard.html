@@ -76,6 +76,9 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 </head>
@@ -308,6 +311,34 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 </tbody>
 </table>
+<div class="cell" data-theme="auto" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">graph BT
+    rpi@{img: "../images/cana-kit.jpg", h: 99, constraint: "on"} --&gt;|HDMI| monitor@{img: "../images/monitor.jpg", h: 99, constraint: "on"}
+    monitor --&gt;|USB, black port| rpi
+    audio@{img: "../images/audio-interface.jpg", h: 80, constraint: "on"} --&gt;|USB, blue port| rpi
+    audio --&gt;|"MIDI, OUT to IN"| casio@{img: "../images/casio-keyboard.jpg", constraint: "on"}
+    casio --&gt;|"MIDI, IN to OUT (optional)"| audio
+    keyboard@{img: "../images/computer-keyboard.jpg", label: "(optional)", h: 99, constraint: "on"} --&gt;|USB| rpi
+    mouse@{img: "../images/mouse.jpg", label: "(optional)", h: 80, constraint: "on"} --&gt;|USB| rpi
+    audio --&gt;|"Wired (preferred)"| speaker@{img: "../images/headphones.jpg", h: 99, constraint: "on"}
+    style rpi stroke-width:0px
+    style monitor stroke-width:0px
+    style audio stroke-width:0px
+    style casio stroke-width:0px
+    style keyboard stroke-width:0px
+    style mouse stroke-width:0px
+    style speaker stroke-width:0px
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
 
 
 </section>
