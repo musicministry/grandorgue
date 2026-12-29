@@ -7,6 +7,8 @@ subtitle: After everything has been set up the first time
 
 Connect the virtual pipe organ hardware as follows, where lines indicate the cable type and arrows point in the direction of data flow between devices:
 
+::: {.content-visible when-format="html"}
+
 ```{mermaid}
 %%| theme: auto
 graph BT
@@ -26,6 +28,8 @@ graph BT
     style mouse stroke-width:0px
     style speaker stroke-width:0px
 ```
+
+:::
 
 ### Software
 
