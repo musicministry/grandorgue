@@ -5,7 +5,28 @@ subtitle: Setting up the GrandOrgue software
 
 ## Raspberry Pi setup
 
-Raspberry Pi (RPi) devices run Debian-based Raspberry Pi OS. GrandOrgue needs the 64-bit Raspberry Pi OS in order to utilize all of the installed RAM (a 32-bit OS would cap the usable RAM at 4 GB, regardless of what is installed in the system.) The 64-bit OS conveniently comes pre-installed on the CanaKit RPi.
+### Operating System
+
+Raspberry Pi (RPi) devices run Debian-based Raspberry Pi OS. GrandOrgue needs the 64-bit Raspberry Pi OS in order to utilize all of the installed RAM (a 32-bit OS would cap the usable RAM at 4 GB, regardless of what is installed in the system.) The 64-bit OS conveniently came pre-installed on the CanaKit RPi, but it can easily be installed on a blank card using the [Raspberry Pi Imager](https://www.raspberrypi.com/documentation/computers/imager.html) software installed on another computer with a USB microSD card reader. To do so, use the following settings while advancing through the software prompts:
+
+* **Device:** Raspberry Pi 5
+* **Operating system:** Raspberry Pi OS (64-bit), the version with the desktop
+* **Storage:** the new card. Check the capacity shown before writing, because Imager erases the card.
+* **Customisation screens:**
+    - Choose a **hostname**, **username**, and system **password**. Remember these for later, especially the password.
+    - Select the appropriate **time zone** and **keyboard layout** for your location
+    - Configure **Wi-Fi name** and **password** (or use an Ethernet cable)
+    - Enable **SSH with password login**
+
+Imager asks for administrator permission to write to the card. Be sure to properly eject the card from the computer before removing it to avoid damage. Once complete, insert the card into the Raspberry Pi.
+
+Much of the following setup is carried out via command line on the Raspberry Pi. An external keyboard is handy for this part, but one can also access the Raspberry Pi remotely from another computer using the username and password from above (or set on initial boot, if the OS is pre-installed):
+
+```bash
+ssh <username>@<ip-address>
+```
+
+**All of the commands that follow can be run either in a terminal window on the Raspberry Pi itself or on another computer remotely connected to the Pi, unless otherwise noted.**
 
 Before installing anything, download and install any OS updates:
 
@@ -14,9 +35,11 @@ sudo apt update && sudo apt full-upgrade -y
 sudo reboot
 ```
 
+### Monitor
+
 GrandOrgue [recommends X11](https://github.com/GrandOrgue/grandorgue/blob/master/INSTALL.md) to properly handle window sizing and positioning. To switch the display mode:
 
-1. Open a terminal and run
+1. Run
    ```bash
    sudo raspi-config
    ```
@@ -27,69 +50,12 @@ GrandOrgue [recommends X11](https://github.com/GrandOrgue/grandorgue/blob/master
 
 The touch monitor is plug-and-play. Since the RPi 5 only has a single USB-C port, which is used for the power supply, the monitor needs to be connected to the RPi via both HDMI for data and USB for power. I used the HDMI to mini-HDMI cable that came with the RPi and the USB-C to USB-A cable that came with the monitor. The RPi needed to be rebooted after everything was connected for the touch screen to work properly.
 
-### Set Screen Resolution
-
-The Pi occasionally fails to read the monitor’s EDID (Extended Display Identification Data) on boot and defaults to 1024x768. Force the correct resolution by adding these lines to the boot config:
-
-```bash
-sudo nano /boot/firmware/config.txt
-```
-
-Add at the bottom:
-
-```
-hdmi_force_hotplug=1
-hdmi_group=2
-hdmi_mode=82
-hdmi_force_hotplug=1 — forces Pi to treat HDMI as always connected
-hdmi_group=2 — sets DMT (Display Monitor Timings) mode for computer monitors
-hdmi_mode=82 — forces 1920x1080 at 60Hz
-```
-
-### Touch screen right-click
-
-There was no discernable way to right-click on the touch screen by default on the X11 release of Raspberry Pi OS. This can be fixed by telling X11, the software layer that manages the display and interprets input, to treat a specific pattern of touch behavior, such as briefly holding a finger still on a spot, as a right-click signal. To do this, we need to set three settings:
-
-1. `EmulateThirdButton` to turns the feature on
-2. `EmulateThirdButtonTimeout` to set how long to hold before it triggers, in milliseconds. 750 is long enough that normal taps don’t accidentally trigger it, but short enough to feel responsive.
-3. `EmulateThirdButtonMoveThreshold` to set how many pixels your finger is allowed to drift during the hold before the gesture is cancelled. This prevents accidental right-clicks when you’re just resting your finger briefly while scrolling or moving around the screen.
-
-Open a terminal window and enter:
-
-```bash
-sudo nano /usr/share/X11/xorg.conf.d/99-ilitek-touch.conf
-```
-
-If this file exists, add the following inside the `Section "InputClass"` block:
-
-```
-Option "EmulateThirdButton" "1"
-Option "EmulateThirdButtonTimeout" "750"
-Option "EmulateThirdButtonMoveThreshold" "30"
-```
-
-If the file that opens is blank, paste the following in it:
-
-```
-Section "InputClass"
-    Identifier "ILITEK Touch"
-    MatchProduct "ILITEK ILITEK-TP"
-    MatchIsTouchscreen "on"
-    Option "TransformationMatrix" "1 0 0 0 1 0 0 0 1"
-    Option "EmulateThirdButton" "1"
-    Option "EmulateThirdButtonTimeout" "750"
-    Option "EmulateThirdButtonMoveThreshold" "30"
-EndSection
-```
-
-This does two things: maps the touch device correctly to the display and enables long-press (750ms hold) as right-click emulation. Save the file and reboot the machine. Touch screen right-clicking should now be supported.
-
 ### On screen keyboard
 
-The X11 release of Raspberry Pi OS also does not natively support an on-screen touch keyboard. To avoid needing an external keyboard, install and configure **onboard**, a decent on-screen keyboard for X11 on Raspberry Pi:
+The X11 release of Raspberry Pi OS does not natively support an on-screen touch keyboard. To avoid needing an external keyboard, install and configure **onboard**, a decent on-screen keyboard for X11 on Raspberry Pi, and `at-spi2-core`, which provides accessibility dependencies:
 
 ```bash
-sudo apt install onboard
+sudo apt install onboard at-spi2-core
 ```
 
 To make this keyboard automatically appear when needed, like on a tablet or smartphone, also install **AT-SPI2**, the Linux Assistive Technology Service Provider Interface, and enable accessibility:
@@ -97,6 +63,24 @@ To make this keyboard automatically appear when needed, like on a tablet or smar
 ```bash
 sudo apt install at-spi2-core
 gsettings set org.gnome.desktop.interface toolkit-accessibility true
+```
+
+Make this software run at login:
+
+```bash
+mkdir -p ~/.config/autostart
+cat > ~/.config/autostart/onboard.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Onboard
+Exec=onboard --startup-delay=3.0
+EOF
+```
+
+My personal preference was for the keyboard to start off hidden, open automatically when needed, and be docked at the bottom of the screen, similar to how tablets behave. To start hidden, run the following command *on the PI itself, not over SSH*:
+
+```bash
+gsettings set org.onboard start-minimized true
 ```
 
 Configure the keyboard to your liking using its built-in settings:
@@ -115,69 +99,106 @@ And to auto-show when needed:
 
 * Auto-show &rarr; "Auto-show when editing text"
 
-This does not behave as flawlessly or as conveniently as one is accustomed to on mobile devices, but it is close enough for a system that will primarily be used as a virtual organ. For example, one caveat is that the keyboard application has to be running in order for auto-show to work. Also, the keyboard itself is known to work fine in some applications, not at all in some, and be hit-or-miss in others. To handle this, add a toggle button to the taskbar that can be used to launch the keyboard when first needed or to manually show it if it does not automatically show in some application. This requires three steps:
+Reboot the machine for the settings to take affect.
 
-1. Create a system-wide `.desktop` file:
+This does not behave as flawlessly or as conveniently as one is accustomed to on mobile devices, but it is close enough for a system that will primarily be used as a virtual organ. For example, one caveat is that the keyboard application has to be running in order for auto-show to work. Also, the keyboard itself is known to work fine in some applications, not at all in some, and be hit-or-miss in others.
 
-   ```bash
-   sudo nano /usr/share/applications/onboard.desktop
-   ```
+### Touch screen right-click
 
-   In it, add the following:
+There was no discernable way to right-click on the touch screen by default on the X11 release of Raspberry Pi OS. This can be fixed by telling X11, the software layer that manages the display and interprets input, to treat a specific pattern of touch behavior, such as briefly holding a finger still on a spot, as a right-click signal. To do this, we can use a third-party program called **evdev-rce**.
 
-   ```
-   [Desktop Entry]
-   Name=On-Screen Keyboard
-   Comment=Toggle On-Screen Keyboard
-   Exec=bash -c 'DISPLAY=:0 killall onboard || DISPLAY=:0 onboard'
-   Icon=onboard
-   Type=Application
-   Categories=Utility;
-   ```
+Install the library headers, fetch the program source, and build the program:
 
-2. Modify the system `panel` file to add it to the taskbar:
+```bash
+sudo apt install libevdev-dev
+git clone https://github.com/PeterCxy/evdev-right-click-emulation.git ~/evdev-rce
+cd ~/evdev-rce
+make all
+```
 
-   ```bash
-   nano ~/.config/lxpanel/LXDE-pi/panels/panel
-   ```
+`make all` ends with an error about undefined references to `libevdev` functions, because the Makefile lists the library before the compiled files. Link by hand, with the library last:
 
-   Add the following block to the end of the file:
+```bash
+gcc out/uinput.o out/input.o out/rce.o -o out/evdev-rce -levdev
+```
 
-   ```
-   Plugin {
-     type=launchtaskbar
-     Config {
-       Button {
-         id=onboard.desktop
-       }
-     }
-   expand=0
-   }
-   ```
+Next, install the program where every user can run it and make it executable:
 
-3. Open the keyboard application on startup:
+```bash
+sudo cp ~/evdev-rce/out/evdev-rce /usr/local/bin/evdev-rce
+sudo chmod 755 /usr/local/bin/evdev-rce
+```
 
-   ```bash
-   nano ~/.config/lxsession/LXDE-pi/autostart
-   ```
+Now we need to let the primary user run it without accelerated privileges:
 
-   Add to the end of the file:
+```bash
+echo 'KERNEL=="uinput", MODE="0660", GROUP="input"' | sudo tee /etc/udev/rules.d/99-uinput.rules
+echo uinput | sudo tee /etc/modules-load.d/uinput.conf
+```
 
-   ```
-   @onboard
-   ```
+And have the program start automatically at login:
 
-After these steps, reboot the machine for the settings to take affect.
+```bash
+cat > ~/.config/autostart/evdev-rce.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Long-press right-click
+Exec=/usr/local/bin/evdev-rce
+EOF
+```
 
+Finally, reboot the machine:
+
+```bash
+sudo shutdown -r now
+```
+
+### Suppress automatic start
+
+By default the Raspberry Pi starts up as soon as power is connected. While this might be ideal when set up in an organ (*i.e.*, when you want it to automatically boot up when the organ is turned on), it was rather inconvenient at home. Two settings need to be set to change this behavior:
+
+* `POWER_OFF_ON_HALT=1`: after a shutdown, the Pi goes into its lowest-power off state.
+* `WAIT_FOR_POWER_BUTTON=1`: after power is connected, the Pi stays off until the power button is pressed. It only takes effect when `POWER_OFF_ON_HALT` is also 1.
+
+The option needs a bootloader dated 13 January 2025 or later. Steps:
+
+```bash
+sudo rpi-eeprom-update        # check that the bootloader is up to date
+sudo rpi-eeprom-config        # show the current settings
+sudo rpi-eeprom-config > ~/bootconf-original.txt    # backup: keep this file
+cp ~/bootconf-original.txt /tmp/bootconf-new.txt
+printf 'POWER_OFF_ON_HALT=1\nWAIT_FOR_POWER_BUTTON=1\n' >> /tmp/bootconf-new.txt
+cat /tmp/bootconf-new.txt     # should match the original plus the two new lines
+sudo rpi-eeprom-config --apply /tmp/bootconf-new.txt
+sudo reboot
+```
+
+Do not change the `BOOT_ORDER` line. The original settings on this Pi were `BOOT_UART=1`, `BOOT_ORDER=0xf461,` and `NET_INSTALL_AT_POWER_ON=1`.
+
+After the restart, confirm both settings:
+
+```bash
+vcgencmd bootloader_config | grep -E "POWER_OFF_ON_HALT|WAIT_FOR_POWER_BUTTON"
+```
+
+Both lines should end in `=1`. To test, shut down cleanly, disconnect the power for a few seconds and reconnect it. The Pi should stay off until the power button is pressed.
+
+To restore the default behavior later:
+
+```bash
+sudo rpi-eeprom-config --apply ~/bootconf-original.txt
+sudo reboot
+```
 
 ## GrandOrgue
 
 ### Installation
 
-From the [GrandOrgue releases GitHub](https://github.com/GrandOrgue/grandorgue/releases), download the `arm64.deb` architecture package. As of May 2026, the current release was `grandorgue_3.17.1-1_arm64.deb`. It can also be downloaded directly in the terminal:
+From the [GrandOrgue releases GitHub](https://github.com/GrandOrgue/grandorgue/releases), download the `arm64.deb` architecture package. As of December 2026, the current release was `grandorgue_3.17.3-1_arm64.deb`. It can also be downloaded directly in the terminal:
 
 ```bash
-wget https://github.com/GrandOrgue/grandorgue/releases/download/3.17.1-1/grandorgue_3.17.1-1_arm64.deb
+cd /tmp
+wget https://github.com/GrandOrgue/grandorgue/releases/download/3.17.3-1/grandorgue_3.17.3-1_arm64.deb
 ```
 
 ::: {.callout-note}
@@ -187,52 +208,61 @@ wget https://github.com/GrandOrgue/grandorgue/releases/download/3.17.1-1/grandor
 Install the software using either the downloaded installer or terminal:
 
 ```bash
-sudo apt install ./grandorgue_3.17.1-1_arm64.deb
-sudo apt --fix-broken install
+sudo apt install ./grandorgue_3.17.3-1_arm64.deb
+dpkg-query -W grandorgue```
 ```
 
-You might get a `Permission Denied` warning, but it can be ignored:  
-
-```bash
-N: Download is performed unsandboxed as root as file '/home/username/grandorgue_3.17.1-1_arm64.deb' couldn't be accessed by user '_apt'. - pkgAcquire::Run (13: Permission denied)
-```
-
-It is not a fatal error; the application should have installed fine. 
-
-Verify the installation by looking for it in the **Sound & Video** application menu. Launch the program. It should open and load the demo organ.
+Verify the installation by looking for it in the **Sound & Video** application menu. Launch the program. It should open and load the demo organ. I added a shortcut icon to the desktop for convenience.
 
 ### Configuration
 
-#### Mapping MIDI channels
+#### MIDI
 
-Next, we need to map MIDI channels between GrandOrgue and the instrument. Open GrandOrgue and go to **File** → **Settings**
+First, configure the MIDI connections between GrandOrgue and the instrument. Open GrandOrgue and go to **File** → **Settings**
 
-1. **MIDI Devices** tab: Select UNC204HD as both the **MIDI input device** and **MIDI output device**.
+1. **MIDI Devices** tab: Select **UNC204HD** as the **MIDI input device** and **MIDI output device**.
 
 2. **Audio** tab:
 
     - Set **Sample Rate** to 48000 and **Samples per buffer** to 128
-    - Under **Sound ports**, select **RtAudio** and **RtAudio alsa**
-    - In the **Mapping output** panel, under **Audio Output**, set the Device to **RtAudio: alsa: Default ALSA Device [50 ms requested]** to route the audio through the built in monitor speakers for now. (To set this, click the name of the current device, then click **Change**.) See [Audio](#audio) for instructions on changing this later.
+    - Under **Sound ports**, select **RtAudio alsa**. Keep PortAudio, RTAudio: jack, and Jack unchecked. 
+    - In the **Mapping output** panel, under **Audio Output**, set the Device to **RtAudio: alsa: UMC204HD 192k (USB Audio) [50 ms requested]** to route the audio through the built in monitor speakers for now. (To set this, click the name of the current device, then click **Change**.) See [Audio](#audio-settings) for instructions on changing this later.
+
+#### Audio settings
+
+Since my old keyboard did not have an Audio In jack, I could not channel the sound back to the keyboard speakers -- which was just as well, because they are not very good anyway. The best (but not perfect) option was wired headphones plugged into the UNC204HD interface. The only headphones I owned had a 1/8" plug, so I had to use a 1/4"-1/8" adapter to connect them. There was a slight buzz, possibly resulting from the extra connection. It was annoying, but not bad enough to abandon the setup.
+
+**To use headphones or external speakers connected to the USB audio interface (preferred method):**
   
+- In the **File** → **Settings** → **Audio** → **Mapping output** panel, under **Audio Output**, set the Device to **RtAudio: alsa: UMC204HD 192k (USB Audio) [50 ms requested]**.
+- On the audio interface, turn the **MIX** knob fully clockwise to PS (playback signal) to hear only the audio playback from GrandOrgue. (If set counterclockwise to IN, you won't hear anything.)
+- Toggle the **MONITOR** button until you hear sound. In my case, it has to be out.
+- Adjust the volume using the **PHONES** volume knob.
+
+The overall volume can be controlled via the GrandOrgue menu bar using the **+** and **-** buttons next to the small speaker icon. Raise the volume cautiously, watching the audio bars as you play. Going too loud will cause the audio to clip (max out), leading to distortion. Consider keeping it at 50% and adjusting it the rest of the way on the audio interface.
+
+**Alternatively, to use the touchscreen built-in speakers or headphones or external speakers plugged into the touchscreen headphone jack:**
+  
+- In the **Mapping output** panel, under **Audio Output**, set the Device to **RtAudio: alsa: Default ALSA Device [50 ms requested]**. (To set this, click the name of the current device, then click **Change**.)
+
+Use this configuration for Bluetooth headphone as well, since the audio will be handled by the operating system rather than GrandOrgue. My experience, however, has been that bluetooth headphones experience a fairly significant lag in audio, so I use wired headphones.
+
+The overall volume can be controlled via the GrandOrgue menu bar using the **+** and **-** buttons next to the small speaker icon. Raise the volume cautiously, watching the audio bars as you play. Going too loud will cause the audio to clip (max out), leading to distortion. Consider keeping it at 50% and adjusting it the rest of the way on the audio interface.
+
+#### Reducing lag
+
+If you encounter audio lag while playing, try decreasing the number of samples per buffer:
+
+1. **File** → **Settings** → **Audio**
+2. Set the **Samples per buffer** to 256 or 128 (defaults to 512).
+
+The lower the buffer size, the lower the latency. At 48,000 Hz sample rate, 128 samples per buffer supposedly gives about 2.7 milliseconds of latency, which is completely imperceptible. The tradeoff is that very low buffer sizes can cause audio crackle or dropouts if the RPi can't process audio fast enough. The Pi 5 should, however, be plenty powerful enough to handle 128 samples without trouble, especially with the demo sample set. I did not notice any issues at 128.
+
 #### Mapping organ controls
 
 To get GrandOrgue to recognize the attached keyboard or organ, right-click on one of the manual or pedalboard graphics on the screen (the one you want to control) and select **Listen for Event**. When prompted, press the lowest key on the physical keyboard, organ manual, or pedalboard you wish to map to that particular virtual manual or pedalboard. GrandOrgue will detect the incoming MIDI message, including its channel, and assign that to the selected virtual manual or pedalboard.
 
 If configuring a physical organ, repeat this separately for each manual and pedalboard. You can also map swell and crescendo shoes, couplers, and stops using the same method, but they will need to be done one at a time.
-
-#### Audio settings
-
-To reduce audio lag:
-
-1. **File** → **Settings** → **Audio**
-2. Set the **Samples per buffer** to 256 or 128 (defaults to 512).
-
-The lower the buffer size, the lower the latency. At 48,000 Hz sample rate, 128 samples per buffer supposedly gives about 2.7 milliseconds of latency, which is completely imperceptible. The tradeoff is that very low buffer sizes can cause audio crackle or dropouts if the RPi can't process audio fast enough. The Pi 5 should, however, be plenty powerful enough to handle 128 samples without trouble, especially with the demo sample set.
-
-Even at 128 samples/buffer, I still noticed a lag, but it was better than when I started. It is possible that some delay is "built in" as the result of the sample recording. This remains to be determined. I am accustomed to old-technology, non-realistic digital organs on which the sound is instantaneous, whereas many pipe organs have a slight (fraction of a second) lag between the time a key is depressed and the sound is actually heard.
-
-The overall volume can be controlled via the GrandOrgue menu bar using the **+** and **-** buttons next to the small speaker icon. Raise the volume cautiously, watching the audio bars as you play. Going to loud will cause the audio to clip (max out), leading to distortion.
 
 ### Updating
 
@@ -313,22 +343,3 @@ For convenience, and until I remember that it exists, I put this script on my De
 ```bash
 ./update_grandorgue.sh 3.17.3-1
 ```
-
-### Audio
-
-Several audio routing options exist, but GrandOrgue needs to be configured properly for each one to work. High-quality headphones or external speakers are highly recommended.
-
-**To use the touchscreen built-in speakers or headphones or external speakers plugged into the touchscreen headphone jack:**
-  
-- In the **Mapping output** panel, under **Audio Output**, set the Device to **RtAudio: alsa: Default ALSA Device [50 ms requested]**. (To set this, click the name of the current device, then click **Change**.)
-
-**To use headphones or external speakers connected to the USB audio interface (preferred method):**
-  
-- In the **Mapping output** panel, under **Audio Output**, set the Device to **RtAudio: alsa: UMC204HD 192k (USB Audio) [50 ms requested]**.
-- Turn the **MIX** knob fully clockwise to PS (playback signal) to hear only the audio playback from GrandOrgue. (If set counterclockwise to IN, you won't hear anything.)
-- Adjust the volume using the **PHONES** volume knob.
-- Toggle the **MONITOR** button until you hear sound. In my case, it has to be out.
-
-Use the first configuration (**RtAudio: alsa: Default ALSA Device [50 ms requested]**) for Bluetooth headphone as well, since the audio will be handled by the operating system rather than GrandOrgue. My experience, however, has been that bluetooth headphones experience a fairly significant lag in audio, so I use wired headphones.
-
-Since my old keyboard did not have an Audio In jack, I could not channel the sound back to the keyboard speakers -- which was just as well, because they are not very good anyway. The best (but not perfect) option was wired headphones plugged into the UNC204HD interface. The only headphones I owned had a 1/8" plug, so I had to use a 1/4"-1/8" adapter to connect them. There was a slight buzz, possibly resulting from the extra connection. It was annoying, but not bad enough to abandon the setup.
