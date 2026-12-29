@@ -241,16 +241,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul>
   <li><a href="#raspberry-pi-setup" id="toc-raspberry-pi-setup" class="nav-link active" data-scroll-target="#raspberry-pi-setup">Raspberry Pi setup</a>
   <ul class="collapse">
-  <li><a href="#set-screen-resolution" id="toc-set-screen-resolution" class="nav-link" data-scroll-target="#set-screen-resolution">Set Screen Resolution</a></li>
-  <li><a href="#touch-screen-right-click" id="toc-touch-screen-right-click" class="nav-link" data-scroll-target="#touch-screen-right-click">Touch screen right-click</a></li>
+  <li><a href="#operating-system" id="toc-operating-system" class="nav-link" data-scroll-target="#operating-system">Operating System</a></li>
+  <li><a href="#monitor" id="toc-monitor" class="nav-link" data-scroll-target="#monitor">Monitor</a></li>
   <li><a href="#on-screen-keyboard" id="toc-on-screen-keyboard" class="nav-link" data-scroll-target="#on-screen-keyboard">On screen keyboard</a></li>
+  <li><a href="#touch-screen-right-click" id="toc-touch-screen-right-click" class="nav-link" data-scroll-target="#touch-screen-right-click">Touch screen right-click</a></li>
+  <li><a href="#suppress-automatic-start" id="toc-suppress-automatic-start" class="nav-link" data-scroll-target="#suppress-automatic-start">Suppress automatic start</a></li>
   </ul></li>
   <li><a href="#grandorgue" id="toc-grandorgue" class="nav-link" data-scroll-target="#grandorgue">GrandOrgue</a>
   <ul class="collapse">
   <li><a href="#installation" id="toc-installation" class="nav-link" data-scroll-target="#installation">Installation</a></li>
   <li><a href="#configuration" id="toc-configuration" class="nav-link" data-scroll-target="#configuration">Configuration</a></li>
   <li><a href="#updating" id="toc-updating" class="nav-link" data-scroll-target="#updating">Updating</a></li>
-  <li><a href="#audio" id="toc-audio" class="nav-link" data-scroll-target="#audio">Audio</a></li>
   </ul></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/musicministry/grandorgue/edit/main/content/software.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/musicministry/grandorgue/blob/main/content/software.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li><li><a href="https://github.com/musicministry/grandorgue/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
@@ -280,67 +281,61 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="raspberry-pi-setup" class="level2">
 <h2 class="anchored" data-anchor-id="raspberry-pi-setup">Raspberry Pi setup</h2>
-<p>Raspberry Pi (RPi) devices run Debian-based Raspberry Pi OS. GrandOrgue needs the 64-bit Raspberry Pi OS in order to utilize all of the installed RAM (a 32-bit OS would cap the usable RAM at 4 GB, regardless of what is installed in the system.) The 64-bit OS conveniently comes pre-installed on the CanaKit RPi.</p>
+<section id="operating-system" class="level3">
+<h3 class="anchored" data-anchor-id="operating-system">Operating System</h3>
+<p>Raspberry Pi (RPi) devices run Debian-based Raspberry Pi OS. GrandOrgue needs the 64-bit Raspberry Pi OS in order to utilize all of the installed RAM (a 32-bit OS would cap the usable RAM at 4 GB, regardless of what is installed in the system.) The 64-bit OS conveniently came pre-installed on the CanaKit RPi, but it can easily be installed on a blank card using the <a href="https://www.raspberrypi.com/documentation/computers/imager.html">Raspberry Pi Imager</a> software installed on another computer with a USB microSD card reader. To do so, use the following settings while advancing through the software prompts:</p>
+<ul>
+<li><strong>Device:</strong> Raspberry Pi 5</li>
+<li><strong>Operating system:</strong> Raspberry Pi OS (64-bit), the version with the desktop</li>
+<li><strong>Storage:</strong> the new card. Check the capacity shown before writing, because Imager erases the card.</li>
+<li><strong>Customisation screens:</strong>
+<ul>
+<li>Choose a <strong>hostname</strong>, <strong>username</strong>, and system <strong>password</strong>. Remember these for later, especially the password.</li>
+<li>Select the appropriate <strong>time zone</strong> and <strong>keyboard layout</strong> for your location</li>
+<li>Configure <strong>Wi-Fi name</strong> and <strong>password</strong> (or use an Ethernet cable)</li>
+<li>Enable <strong>SSH with password login</strong></li>
+</ul></li>
+</ul>
+<p>Imager asks for administrator permission to write to the card. Be sure to properly eject the card from the computer before removing it to avoid damage. Once complete, insert the card into the Raspberry Pi.</p>
+<p>Much of the following setup is carried out via command line on the Raspberry Pi. An external keyboard is handy for this part, but one can also access the Raspberry Pi remotely from another computer using the username and password from above (or set on initial boot, if the OS is pre-installed):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> <span class="op">&lt;</span>username<span class="op">&gt;</span>@<span class="op">&lt;</span>ip-address<span class="op">&gt;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>All of the commands that follow can be run either in a terminal window on the Raspberry Pi itself or on another computer remotely connected to the Pi, unless otherwise noted.</strong></p>
 <p>Before installing anything, download and install any OS updates:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt update <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> apt full-upgrade <span class="at">-y</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> reboot</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt update <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> apt full-upgrade <span class="at">-y</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> reboot</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="monitor" class="level3">
+<h3 class="anchored" data-anchor-id="monitor">Monitor</h3>
 <p>GrandOrgue <a href="https://github.com/GrandOrgue/grandorgue/blob/master/INSTALL.md">recommends X11</a> to properly handle window sizing and positioning. To switch the display mode:</p>
 <ol type="1">
-<li><p>Open a terminal and run</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> raspi-config</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
+<li><p>Run</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> raspi-config</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
 <li><p>Use the down arrow key to select <strong>Advanced Options</strong></p></li>
 <li><p>In the next menu, select <strong>Wayland</strong></p></li>
 <li><p>Select <strong>X11</strong>, then <strong>&lt;OK&gt;</strong></p></li>
 <li><p>Use the right arrow key to select <strong>&lt;Finish&gt;</strong> and then <strong>Reboot</strong></p></li>
 </ol>
 <p>The touch monitor is plug-and-play. Since the RPi 5 only has a single USB-C port, which is used for the power supply, the monitor needs to be connected to the RPi via both HDMI for data and USB for power. I used the HDMI to mini-HDMI cable that came with the RPi and the USB-C to USB-A cable that came with the monitor. The RPi needed to be rebooted after everything was connected for the touch screen to work properly.</p>
-<section id="set-screen-resolution" class="level3">
-<h3 class="anchored" data-anchor-id="set-screen-resolution">Set Screen Resolution</h3>
-<p>The Pi occasionally fails to read the monitor’s EDID (Extended Display Identification Data) on boot and defaults to 1024x768. Force the correct resolution by adding these lines to the boot config:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> nano /boot/firmware/config.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Add at the bottom:</p>
-<pre><code>hdmi_force_hotplug=1
-hdmi_group=2
-hdmi_mode=82
-hdmi_force_hotplug=1 — forces Pi to treat HDMI as always connected
-hdmi_group=2 — sets DMT (Display Monitor Timings) mode for computer monitors
-hdmi_mode=82 — forces 1920x1080 at 60Hz</code></pre>
-</section>
-<section id="touch-screen-right-click" class="level3">
-<h3 class="anchored" data-anchor-id="touch-screen-right-click">Touch screen right-click</h3>
-<p>There was no discernable way to right-click on the touch screen by default on the X11 release of Raspberry Pi OS. This can be fixed by telling X11, the software layer that manages the display and interprets input, to treat a specific pattern of touch behavior, such as briefly holding a finger still on a spot, as a right-click signal. To do this, we need to set three settings:</p>
-<ol type="1">
-<li><code>EmulateThirdButton</code> to turns the feature on</li>
-<li><code>EmulateThirdButtonTimeout</code> to set how long to hold before it triggers, in milliseconds. 750 is long enough that normal taps don’t accidentally trigger it, but short enough to feel responsive.</li>
-<li><code>EmulateThirdButtonMoveThreshold</code> to set how many pixels your finger is allowed to drift during the hold before the gesture is cancelled. This prevents accidental right-clicks when you’re just resting your finger briefly while scrolling or moving around the screen.</li>
-</ol>
-<p>Open a terminal window and enter:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> nano /usr/share/X11/xorg.conf.d/99-ilitek-touch.conf</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>If this file exists, add the following inside the <code>Section "InputClass"</code> block:</p>
-<pre><code>Option "EmulateThirdButton" "1"
-Option "EmulateThirdButtonTimeout" "750"
-Option "EmulateThirdButtonMoveThreshold" "30"</code></pre>
-<p>If the file that opens is blank, paste the following in it:</p>
-<pre><code>Section "InputClass"
-    Identifier "ILITEK Touch"
-    MatchProduct "ILITEK ILITEK-TP"
-    MatchIsTouchscreen "on"
-    Option "TransformationMatrix" "1 0 0 0 1 0 0 0 1"
-    Option "EmulateThirdButton" "1"
-    Option "EmulateThirdButtonTimeout" "750"
-    Option "EmulateThirdButtonMoveThreshold" "30"
-EndSection</code></pre>
-<p>This does two things: maps the touch device correctly to the display and enables long-press (750ms hold) as right-click emulation. Save the file and reboot the machine. Touch screen right-clicking should now be supported.</p>
 </section>
 <section id="on-screen-keyboard" class="level3">
 <h3 class="anchored" data-anchor-id="on-screen-keyboard">On screen keyboard</h3>
-<p>The X11 release of Raspberry Pi OS also does not natively support an on-screen touch keyboard. To avoid needing an external keyboard, install and configure <strong>onboard</strong>, a decent on-screen keyboard for X11 on Raspberry Pi:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install onboard</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The X11 release of Raspberry Pi OS does not natively support an on-screen touch keyboard. To avoid needing an external keyboard, install and configure <strong>onboard</strong>, a decent on-screen keyboard for X11 on Raspberry Pi, and <code>at-spi2-core</code>, which provides accessibility dependencies:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install onboard at-spi2-core</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>To make this keyboard automatically appear when needed, like on a tablet or smartphone, also install <strong>AT-SPI2</strong>, the Linux Assistive Technology Service Provider Interface, and enable accessibility:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install at-spi2-core</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">gsettings</span> set org.gnome.desktop.interface toolkit-accessibility true</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install at-spi2-core</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">gsettings</span> set org.gnome.desktop.interface toolkit-accessibility true</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Make this software run at login:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/.config/autostart</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> <span class="op">&gt;</span> ~/.config/autostart/onboard.desktop <span class="op">&lt;&lt;'EOF'</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="st">[Desktop Entry]</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="st">Type=Application</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="st">Name=Onboard</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="st">Exec=onboard --startup-delay=3.0</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="op">EOF</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>My personal preference was for the keyboard to start off hidden, open automatically when needed, and be docked at the bottom of the screen, similar to how tablets behave. To start hidden, run the following command <em>on the PI itself, not over SSH</em>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">gsettings</span> set org.onboard start-minimized true</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Configure the keyboard to your liking using its built-in settings:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">onboard-settings</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">onboard-settings</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>I chose to dock it to the bottom of the screen and stretch across the screen, like on a tablet:</p>
 <ul>
 <li>Window → enable “Dock to screen edge”</li>
@@ -351,44 +346,67 @@ EndSection</code></pre>
 <ul>
 <li>Auto-show → “Auto-show when editing text”</li>
 </ul>
-<p>This does not behave as flawlessly or as conveniently as one is accustomed to on mobile devices, but it is close enough for a system that will primarily be used as a virtual organ. For example, one caveat is that the keyboard application has to be running in order for auto-show to work. Also, the keyboard itself is known to work fine in some applications, not at all in some, and be hit-or-miss in others. To handle this, add a toggle button to the taskbar that can be used to launch the keyboard when first needed or to manually show it if it does not automatically show in some application. This requires three steps:</p>
-<ol type="1">
-<li><p>Create a system-wide <code>.desktop</code> file:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> nano /usr/share/applications/onboard.desktop</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>In it, add the following:</p>
-<pre><code>[Desktop Entry]
-Name=On-Screen Keyboard
-Comment=Toggle On-Screen Keyboard
-Exec=bash -c 'DISPLAY=:0 killall onboard || DISPLAY=:0 onboard'
-Icon=onboard
-Type=Application
-Categories=Utility;</code></pre></li>
-<li><p>Modify the system <code>panel</code> file to add it to the taskbar:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nano</span> ~/.config/lxpanel/LXDE-pi/panels/panel</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Add the following block to the end of the file:</p>
-<pre><code>Plugin {
-  type=launchtaskbar
-  Config {
-    Button {
-      id=onboard.desktop
-    }
-  }
-expand=0
-}</code></pre></li>
-<li><p>Open the keyboard application on startup:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nano</span> ~/.config/lxsession/LXDE-pi/autostart</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Add to the end of the file:</p>
-<pre><code>@onboard</code></pre></li>
-</ol>
-<p>After these steps, reboot the machine for the settings to take affect.</p>
+<p>Reboot the machine for the settings to take affect.</p>
+<p>This does not behave as flawlessly or as conveniently as one is accustomed to on mobile devices, but it is close enough for a system that will primarily be used as a virtual organ. For example, one caveat is that the keyboard application has to be running in order for auto-show to work. Also, the keyboard itself is known to work fine in some applications, not at all in some, and be hit-or-miss in others.</p>
+</section>
+<section id="touch-screen-right-click" class="level3">
+<h3 class="anchored" data-anchor-id="touch-screen-right-click">Touch screen right-click</h3>
+<p>There was no discernable way to right-click on the touch screen by default on the X11 release of Raspberry Pi OS. This can be fixed by telling X11, the software layer that manages the display and interprets input, to treat a specific pattern of touch behavior, such as briefly holding a finger still on a spot, as a right-click signal. To do this, we can use a third-party program called <strong>evdev-rce</strong>.</p>
+<p>Install the library headers, fetch the program source, and build the program:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install libevdev-dev</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/PeterCxy/evdev-right-click-emulation.git ~/evdev-rce</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/evdev-rce</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> all</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>make all</code> ends with an error about undefined references to <code>libevdev</code> functions, because the Makefile lists the library before the compiled files. Link by hand, with the library last:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">gcc</span> out/uinput.o out/input.o out/rce.o <span class="at">-o</span> out/evdev-rce <span class="at">-levdev</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Next, install the program where every user can run it and make it executable:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> cp ~/evdev-rce/out/evdev-rce /usr/local/bin/evdev-rce</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> chmod 755 /usr/local/bin/evdev-rce</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Now we need to let the primary user run it without accelerated privileges:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">'KERNEL=="uinput", MODE="0660", GROUP="input"'</span> <span class="kw">|</span> <span class="fu">sudo</span> tee /etc/udev/rules.d/99-uinput.rules</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> uinput <span class="kw">|</span> <span class="fu">sudo</span> tee /etc/modules-load.d/uinput.conf</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>And have the program start automatically at login:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> <span class="op">&gt;</span> ~/.config/autostart/evdev-rce.desktop <span class="op">&lt;&lt;'EOF'</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="st">[Desktop Entry]</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="st">Type=Application</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="st">Name=Long-press right-click</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="st">Exec=/usr/local/bin/evdev-rce</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="op">EOF</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Finally, reboot the machine:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> shutdown <span class="at">-r</span> now</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="suppress-automatic-start" class="level3">
+<h3 class="anchored" data-anchor-id="suppress-automatic-start">Suppress automatic start</h3>
+<p>By default the Raspberry Pi starts up as soon as power is connected. While this might be ideal when set up in an organ (<em>i.e.</em>, when you want it to automatically boot up when the organ is turned on), it was rather inconvenient at home. Two settings need to be set to change this behavior:</p>
+<ul>
+<li><code>POWER_OFF_ON_HALT=1</code>: after a shutdown, the Pi goes into its lowest-power off state.</li>
+<li><code>WAIT_FOR_POWER_BUTTON=1</code>: after power is connected, the Pi stays off until the power button is pressed. It only takes effect when <code>POWER_OFF_ON_HALT</code> is also 1.</li>
+</ul>
+<p>The option needs a bootloader dated 13 January 2025 or later. Steps:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> rpi-eeprom-update        <span class="co"># check that the bootloader is up to date</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> rpi-eeprom-config        <span class="co"># show the current settings</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> rpi-eeprom-config <span class="op">&gt;</span> ~/bootconf-original.txt    <span class="co"># backup: keep this file</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> ~/bootconf-original.txt /tmp/bootconf-new.txt</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'POWER_OFF_ON_HALT=1\nWAIT_FOR_POWER_BUTTON=1\n'</span> <span class="op">&gt;&gt;</span> /tmp/bootconf-new.txt</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> /tmp/bootconf-new.txt     <span class="co"># should match the original plus the two new lines</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> rpi-eeprom-config <span class="at">--apply</span> /tmp/bootconf-new.txt</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> reboot</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Do not change the <code>BOOT_ORDER</code> line. The original settings on this Pi were <code>BOOT_UART=1</code>, <code>BOOT_ORDER=0xf461,</code> and <code>NET_INSTALL_AT_POWER_ON=1</code>.</p>
+<p>After the restart, confirm both settings:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vcgencmd</span> bootloader_config <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-E</span> <span class="st">"POWER_OFF_ON_HALT|WAIT_FOR_POWER_BUTTON"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Both lines should end in <code>=1</code>. To test, shut down cleanly, disconnect the power for a few seconds and reconnect it. The Pi should stay off until the power button is pressed.</p>
+<p>To restore the default behavior later:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> rpi-eeprom-config <span class="at">--apply</span> ~/bootconf-original.txt</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> reboot</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 </section>
 <section id="grandorgue" class="level2">
 <h2 class="anchored" data-anchor-id="grandorgue">GrandOrgue</h2>
 <section id="installation" class="level3">
 <h3 class="anchored" data-anchor-id="installation">Installation</h3>
-<p>From the <a href="https://github.com/GrandOrgue/grandorgue/releases">GrandOrgue releases GitHub</a>, download the <code>arm64.deb</code> architecture package. As of May 2026, the current release was <code>grandorgue_3.17.1-1_arm64.deb</code>. It can also be downloaded directly in the terminal:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">wget</span> https://github.com/GrandOrgue/grandorgue/releases/download/3.17.1-1/grandorgue_3.17.1-1_arm64.deb</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>From the <a href="https://github.com/GrandOrgue/grandorgue/releases">GrandOrgue releases GitHub</a>, download the <code>arm64.deb</code> architecture package. As of December 2026, the current release was <code>grandorgue_3.17.3-1_arm64.deb</code>. It can also be downloaded directly in the terminal:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /tmp</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">wget</span> https://github.com/GrandOrgue/grandorgue/releases/download/3.17.3-1/grandorgue_3.17.3-1_arm64.deb</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -403,43 +421,56 @@ Note
 </div>
 </div>
 <p>Install the software using either the downloaded installer or terminal:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install ./grandorgue_3.17.1-1_arm64.deb</span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt <span class="at">--fix-broken</span> install</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>You might get a <code>Permission Denied</code> warning, but it can be ignored:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="ex">N:</span> Download is performed unsandboxed as root as file <span class="st">'/home/username/grandorgue_3.17.1-1_arm64.deb'</span> couldn<span class="st">'t be accessed by user '</span>_apt<span class="st">'. - pkgAcquire::Run (13: Permission denied)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>It is not a fatal error; the application should have installed fine.</p>
-<p>Verify the installation by looking for it in the <strong>Sound &amp; Video</strong> application menu. Launch the program. It should open and load the demo organ.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install ./grandorgue_3.17.3-1_arm64.deb</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="ex">dpkg-query</span> <span class="at">-W</span> grandorgue<span class="kw">```</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Verify the installation by looking for it in the <strong>Sound &amp; Video</strong> application menu. Launch the program. It should open and load the demo organ. I added a shortcut icon to the desktop for convenience.</p>
 </section>
 <section id="configuration" class="level3">
 <h3 class="anchored" data-anchor-id="configuration">Configuration</h3>
-<section id="mapping-midi-channels" class="level4">
-<h4 class="anchored" data-anchor-id="mapping-midi-channels">Mapping MIDI channels</h4>
-<p>Next, we need to map MIDI channels between GrandOrgue and the instrument. Open GrandOrgue and go to <strong>File</strong> → <strong>Settings</strong></p>
+<section id="midi" class="level4">
+<h4 class="anchored" data-anchor-id="midi">MIDI</h4>
+<p>First, configure the MIDI connections between GrandOrgue and the instrument. Open GrandOrgue and go to <strong>File</strong> → <strong>Settings</strong></p>
 <ol type="1">
-<li><p><strong>MIDI Devices</strong> tab: Select UNC204HD as both the <strong>MIDI input device</strong> and <strong>MIDI output device</strong>.</p></li>
+<li><p><strong>MIDI Devices</strong> tab: Select <strong>UNC204HD</strong> as the <strong>MIDI input device</strong> and <strong>MIDI output device</strong>.</p></li>
 <li><p><strong>Audio</strong> tab:</p>
 <ul>
 <li>Set <strong>Sample Rate</strong> to 48000 and <strong>Samples per buffer</strong> to 128</li>
-<li>Under <strong>Sound ports</strong>, select <strong>RtAudio</strong> and <strong>RtAudio alsa</strong></li>
-<li>In the <strong>Mapping output</strong> panel, under <strong>Audio Output</strong>, set the Device to <strong>RtAudio: alsa: Default ALSA Device [50 ms requested]</strong> to route the audio through the built in monitor speakers for now. (To set this, click the name of the current device, then click <strong>Change</strong>.) See <a href="#audio">Audio</a> for instructions on changing this later.</li>
+<li>Under <strong>Sound ports</strong>, select <strong>RtAudio alsa</strong>. Keep PortAudio, RTAudio: jack, and Jack unchecked.</li>
+<li>In the <strong>Mapping output</strong> panel, under <strong>Audio Output</strong>, set the Device to <strong>RtAudio: alsa: UMC204HD 192k (USB Audio) [50 ms requested]</strong> to route the audio through the built in monitor speakers for now. (To set this, click the name of the current device, then click <strong>Change</strong>.) See <a href="#audio-settings">Audio</a> for instructions on changing this later.</li>
 </ul></li>
 </ol>
+</section>
+<section id="audio-settings" class="level4">
+<h4 class="anchored" data-anchor-id="audio-settings">Audio settings</h4>
+<p>Since my old keyboard did not have an Audio In jack, I could not channel the sound back to the keyboard speakers – which was just as well, because they are not very good anyway. The best (but not perfect) option was wired headphones plugged into the UNC204HD interface. The only headphones I owned had a 1/8” plug, so I had to use a 1/4”-1/8” adapter to connect them. There was a slight buzz, possibly resulting from the extra connection. It was annoying, but not bad enough to abandon the setup.</p>
+<p><strong>To use headphones or external speakers connected to the USB audio interface (preferred method):</strong></p>
+<ul>
+<li>In the <strong>File</strong> → <strong>Settings</strong> → <strong>Audio</strong> → <strong>Mapping output</strong> panel, under <strong>Audio Output</strong>, set the Device to <strong>RtAudio: alsa: UMC204HD 192k (USB Audio) [50 ms requested]</strong>.</li>
+<li>On the audio interface, turn the <strong>MIX</strong> knob fully clockwise to PS (playback signal) to hear only the audio playback from GrandOrgue. (If set counterclockwise to IN, you won’t hear anything.)</li>
+<li>Toggle the <strong>MONITOR</strong> button until you hear sound. In my case, it has to be out.</li>
+<li>Adjust the volume using the <strong>PHONES</strong> volume knob.</li>
+</ul>
+<p>The overall volume can be controlled via the GrandOrgue menu bar using the <strong>+</strong> and <strong>-</strong> buttons next to the small speaker icon. Raise the volume cautiously, watching the audio bars as you play. Going too loud will cause the audio to clip (max out), leading to distortion. Consider keeping it at 50% and adjusting it the rest of the way on the audio interface.</p>
+<p><strong>Alternatively, to use the touchscreen built-in speakers or headphones or external speakers plugged into the touchscreen headphone jack:</strong></p>
+<ul>
+<li>In the <strong>Mapping output</strong> panel, under <strong>Audio Output</strong>, set the Device to <strong>RtAudio: alsa: Default ALSA Device [50 ms requested]</strong>. (To set this, click the name of the current device, then click <strong>Change</strong>.)</li>
+</ul>
+<p>Use this configuration for Bluetooth headphone as well, since the audio will be handled by the operating system rather than GrandOrgue. My experience, however, has been that bluetooth headphones experience a fairly significant lag in audio, so I use wired headphones.</p>
+<p>The overall volume can be controlled via the GrandOrgue menu bar using the <strong>+</strong> and <strong>-</strong> buttons next to the small speaker icon. Raise the volume cautiously, watching the audio bars as you play. Going too loud will cause the audio to clip (max out), leading to distortion. Consider keeping it at 50% and adjusting it the rest of the way on the audio interface.</p>
+</section>
+<section id="reducing-lag" class="level4">
+<h4 class="anchored" data-anchor-id="reducing-lag">Reducing lag</h4>
+<p>If you encounter audio lag while playing, try decreasing the number of samples per buffer:</p>
+<ol type="1">
+<li><strong>File</strong> → <strong>Settings</strong> → <strong>Audio</strong></li>
+<li>Set the <strong>Samples per buffer</strong> to 256 or 128 (defaults to 512).</li>
+</ol>
+<p>The lower the buffer size, the lower the latency. At 48,000 Hz sample rate, 128 samples per buffer supposedly gives about 2.7 milliseconds of latency, which is completely imperceptible. The tradeoff is that very low buffer sizes can cause audio crackle or dropouts if the RPi can’t process audio fast enough. The Pi 5 should, however, be plenty powerful enough to handle 128 samples without trouble, especially with the demo sample set. I did not notice any issues at 128.</p>
 </section>
 <section id="mapping-organ-controls" class="level4">
 <h4 class="anchored" data-anchor-id="mapping-organ-controls">Mapping organ controls</h4>
 <p>To get GrandOrgue to recognize the attached keyboard or organ, right-click on one of the manual or pedalboard graphics on the screen (the one you want to control) and select <strong>Listen for Event</strong>. When prompted, press the lowest key on the physical keyboard, organ manual, or pedalboard you wish to map to that particular virtual manual or pedalboard. GrandOrgue will detect the incoming MIDI message, including its channel, and assign that to the selected virtual manual or pedalboard.</p>
 <p>If configuring a physical organ, repeat this separately for each manual and pedalboard. You can also map swell and crescendo shoes, couplers, and stops using the same method, but they will need to be done one at a time.</p>
-</section>
-<section id="audio-settings" class="level4">
-<h4 class="anchored" data-anchor-id="audio-settings">Audio settings</h4>
-<p>To reduce audio lag:</p>
-<ol type="1">
-<li><strong>File</strong> → <strong>Settings</strong> → <strong>Audio</strong></li>
-<li>Set the <strong>Samples per buffer</strong> to 256 or 128 (defaults to 512).</li>
-</ol>
-<p>The lower the buffer size, the lower the latency. At 48,000 Hz sample rate, 128 samples per buffer supposedly gives about 2.7 milliseconds of latency, which is completely imperceptible. The tradeoff is that very low buffer sizes can cause audio crackle or dropouts if the RPi can’t process audio fast enough. The Pi 5 should, however, be plenty powerful enough to handle 128 samples without trouble, especially with the demo sample set.</p>
-<p>Even at 128 samples/buffer, I still noticed a lag, but it was better than when I started. It is possible that some delay is “built in” as the result of the sample recording. This remains to be determined. I am accustomed to old-technology, non-realistic digital organs on which the sound is instantaneous, whereas many pipe organs have a slight (fraction of a second) lag between the time a key is depressed and the sound is actually heard.</p>
-<p>The overall volume can be controlled via the GrandOrgue menu bar using the <strong>+</strong> and <strong>-</strong> buttons next to the small speaker icon. Raise the volume cautiously, watching the audio bars as you play. Going to loud will cause the audio to clip (max out), leading to distortion.</p>
 </section>
 </section>
 <section id="updating" class="level3">
@@ -515,23 +546,6 @@ Note
 </div>
 <p>For convenience, and until I remember that it exists, I put this script on my Desktop alongside GrandOrgue. To use it, open a terminal window, navigate to the Desktop, and launch the code, passing the desired release version as a command line argument:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./update_grandorgue.sh</span> 3.17.3-1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="audio" class="level3">
-<h3 class="anchored" data-anchor-id="audio">Audio</h3>
-<p>Several audio routing options exist, but GrandOrgue needs to be configured properly for each one to work. High-quality headphones or external speakers are highly recommended.</p>
-<p><strong>To use the touchscreen built-in speakers or headphones or external speakers plugged into the touchscreen headphone jack:</strong></p>
-<ul>
-<li>In the <strong>Mapping output</strong> panel, under <strong>Audio Output</strong>, set the Device to <strong>RtAudio: alsa: Default ALSA Device [50 ms requested]</strong>. (To set this, click the name of the current device, then click <strong>Change</strong>.)</li>
-</ul>
-<p><strong>To use headphones or external speakers connected to the USB audio interface (preferred method):</strong></p>
-<ul>
-<li>In the <strong>Mapping output</strong> panel, under <strong>Audio Output</strong>, set the Device to <strong>RtAudio: alsa: UMC204HD 192k (USB Audio) [50 ms requested]</strong>.</li>
-<li>Turn the <strong>MIX</strong> knob fully clockwise to PS (playback signal) to hear only the audio playback from GrandOrgue. (If set counterclockwise to IN, you won’t hear anything.)</li>
-<li>Adjust the volume using the <strong>PHONES</strong> volume knob.</li>
-<li>Toggle the <strong>MONITOR</strong> button until you hear sound. In my case, it has to be out.</li>
-</ul>
-<p>Use the first configuration (<strong>RtAudio: alsa: Default ALSA Device [50 ms requested]</strong>) for Bluetooth headphone as well, since the audio will be handled by the operating system rather than GrandOrgue. My experience, however, has been that bluetooth headphones experience a fairly significant lag in audio, so I use wired headphones.</p>
-<p>Since my old keyboard did not have an Audio In jack, I could not channel the sound back to the keyboard speakers – which was just as well, because they are not very good anyway. The best (but not perfect) option was wired headphones plugged into the UNC204HD interface. The only headphones I owned had a 1/8” plug, so I had to use a 1/4”-1/8” adapter to connect them. There was a slight buzz, possibly resulting from the extra connection. It was annoying, but not bad enough to abandon the setup.</p>
 
 
 </section>
