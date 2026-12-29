@@ -7,8 +7,6 @@ subtitle: After everything has been set up the first time
 
 Connect the virtual pipe organ hardware as follows, where lines indicate the cable type and arrows point in the direction of data flow between devices:
 
-::: {.content-visible when-format="html"}
-
 ```{mermaid}
 %%| theme: auto
 graph BT
@@ -29,8 +27,6 @@ graph BT
     style speaker stroke-width:0px
 ```
 
-:::
-
 ### Software
 
 Power up the system:
@@ -46,5 +42,3 @@ If you are not getting sound:
 1. Verify the correct [audio output](software.qmd#audio) is selected
 2. If using an audio interface, turn the **MIX** knob fully clockwise to PS to only hear audio from GrandOrgue. If this is set to IN, nothing will be heard.
 3. Toggle any monitor switches to ensure nothing is muted. In my case, the one monitor button had to be out.
-
-[^1]: Be sure to connect **MIDI OUT** from the keyboard or organ to **MIDI IN** on the audio interface.
